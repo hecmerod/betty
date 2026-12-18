@@ -51,7 +51,7 @@ export class GpioAdapter implements IGpioPort {
       for (const line of lines) {
         if (line.startsWith('EVENT|')) {
           const [, eventType, value] = line.split('|');
-
+          
           const state = value === '1';
 
           onEvent(eventType, state);

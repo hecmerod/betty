@@ -11,7 +11,7 @@ export class AlarmTriggerDataMapper {
         case AlarmTriggerEventType.CAMERA_DETECTION:
             return 'Camera detected a person';
         case AlarmTriggerEventType.MOTION_DETECTED:
-            return 'Motion detection';
+            return 'Motion detected';
       }
     }
   }

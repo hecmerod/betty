@@ -5,7 +5,7 @@ export interface IGpioPort {
   getPin(pin: number): Promise<boolean>;
   watchPin(
     pin: number,
-    onEvent: (eventType: AlarmTriggerEventType, state: boolean) => void,
+    onEvent: (eventType: string, state: boolean) => void,
     onError?: (error: string) => void,
     onExit?: (code: number | null) => void
   ): void;

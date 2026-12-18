@@ -58,18 +58,16 @@ export class MotionDetectionService implements OnModuleInit {
   }
 
   private async onMotionEvent(
-    eventType: AlarmTriggerEventType,
+    eventType: string,
     state: boolean
   ): Promise<void> {
     const isListening = await this.sensorRepository.isListening('motion');
 
     if (!isListening) return;
 
-    this.logger.log(`🔔 Motion event detected: ${eventType} (${state})`);
-
     if (state) 
       await this.triggerAlarmUseCase.execute({
-        eventType,
+        eventType: AlarmTriggerEventType.MOTION_DETECTED,
       });    
   }
 }
