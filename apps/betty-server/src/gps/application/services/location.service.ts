@@ -19,7 +19,7 @@ export class LocationService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(LocationService.name);
   private readonly SENSOR_ID = 'location' as const;
   private readonly CHECK_INTERVAL_MS = 5 * 60 * 1000;
-  private readonly MOVEMENT_THRESHOLD_METERS = 150;
+  private readonly MOVEMENT_THRESHOLD_METERS = 300;
   private trackingTimeout?: NodeJS.Timeout;
   private isChecking = false;
   private isMonitoring = false;
