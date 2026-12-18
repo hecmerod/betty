@@ -1,7 +1,7 @@
 import { Inject, Injectable, forwardRef } from '@nestjs/common';
 import { SensorType } from '../../../domain/entities/sensor.entity';
 import { LocationService } from '../../../../gps/application/services/location.service';
-import { DoorsService } from '../../services/doors.service';
+import { DoorsService } from '../../services/doors/doors.service';
 import { MotionDetectionService } from '../../services/motion-detection.service';
 
 export interface EnableSensorInput {

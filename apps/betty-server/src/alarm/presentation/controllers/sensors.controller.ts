@@ -1,10 +1,8 @@
-import { Body, Controller, Get, Param, Patch, Post } from '@nestjs/common';
+import { Controller, Get, Param, Patch } from '@nestjs/common';
 import { EnableSensorUseCase } from '../../application/use-cases/enable-sensor/enable-sensor.use-case';
 import { DisableSensorUseCase } from '../../application/use-cases/disable-sensor/disable-sensor.use-case';
 import { GetSensorsStatusUseCase } from '../../application/use-cases/get-sensors-status/get-sensors-status.use-case';
 import { SensorType } from '../../domain/entities/sensor.entity';
-import { SensorState } from '../../domain/enums/sensor-state.enum';
-import { TriggerSensorUseCase } from '../../application/use-cases/trigger-sensor/trigger-sensor.use-case';
 
 @Controller('sensors')
 export class SensorsController {
@@ -12,7 +10,6 @@ export class SensorsController {
     private readonly enableSensorUseCase: EnableSensorUseCase,
     private readonly disableSensorUseCase: DisableSensorUseCase,
     private readonly getSensorsStatusUseCase: GetSensorsStatusUseCase,
-    private readonly triggerSensorUseCase: TriggerSensorUseCase
   ) {}
 
   @Get()
@@ -42,10 +39,5 @@ export class SensorsController {
       sensorId,
       isListening: false
     };
-  }
-
-  @Post(':sensorId/trigger')
-  async updateState(@Param('sensorId') sensorId: SensorType, @Body() state: SensorState) {
-    return await this.triggerSensorUseCase.execute({sensorId, state});    
   }
 }

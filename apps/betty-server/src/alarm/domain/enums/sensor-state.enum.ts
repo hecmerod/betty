@@ -1,5 +1,5 @@
 export const SensorState = {
-  Opened: "OPENED",
+  OPENED: "OPENED",
   CLOSED: "CLOSED",
 } as const;
 

@@ -4,6 +4,7 @@ import { IGpioPort } from '../../../gpio/domain/ports/gpio.port';
 import { SENSOR_REPOSITORY } from '../../infrastructure/ioc/symbols';
 import { SensorRepository } from '../../domain/repositories/sensor.repository';
 import { TriggerAlarmUseCase } from '../use-cases/trigger-alarm/trigger-alarm.use-case';
+import { AlarmTriggerEventType } from '../use-cases/trigger-alarm/alarm-trigger-data.input';
 
 @Injectable()
 export class MotionDetectionService implements OnModuleInit {
@@ -57,7 +58,7 @@ export class MotionDetectionService implements OnModuleInit {
   }
 
   private async onMotionEvent(
-    eventType: string,
+    eventType: AlarmTriggerEventType,
     state: boolean
   ): Promise<void> {
     const isListening = await this.sensorRepository.isListening('motion');
@@ -69,7 +70,6 @@ export class MotionDetectionService implements OnModuleInit {
     if (state) 
       await this.triggerAlarmUseCase.execute({
         eventType,
-        detectionType: 'motion',
       });    
   }
 }

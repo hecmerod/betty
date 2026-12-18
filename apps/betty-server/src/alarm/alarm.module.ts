@@ -20,11 +20,11 @@ import { NotificationsModule } from '../notifications/notifications.module';
 import { GpioModule } from '../gpio/gpio.module';
 import { GpsModule } from '../gps/gps.module';
 import { IrSignalReceivedHandler } from './infrastructure/handlers/ir-signal-received.handler';
-import { AlarmService } from './application/services/alarm.service';
+import { AlarmService } from './application/services/alarm/alarm.service';
 import { PasswordService } from './application/services/password.service';
-import { DoorsService } from './application/services/doors.service';
+import { DoorsService } from './application/services/doors/doors.service';
 import { MotionDetectionService } from './application/services/motion-detection.service';
-import { TriggerSensorUseCase } from './application/use-cases/trigger-sensor/trigger-sensor.use-case';
+import { RedisModule } from '../shared/redis/redis.module';
 
 @Module({
   imports: [NotificationsModule, GpioModule, forwardRef(() => GpsModule)],
@@ -44,7 +44,6 @@ import { TriggerSensorUseCase } from './application/use-cases/trigger-sensor/tri
     EnableSensorUseCase,
     DisableSensorUseCase,
     GetSensorsStatusUseCase,
-    TriggerSensorUseCase,
     {
       provide: ALARM_REPOSITORY,
       useClass: PrismaAlarmRepository,
@@ -64,7 +63,6 @@ import { TriggerSensorUseCase } from './application/use-cases/trigger-sensor/tri
     EnableSensorUseCase,
     DisableSensorUseCase,
     GetSensorsStatusUseCase,
-    TriggerSensorUseCase,
     ALARM_REPOSITORY,
     SENSOR_REPOSITORY,
   ],

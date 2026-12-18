@@ -1,8 +1,8 @@
 import { Inject, Injectable, OnModuleDestroy } from '@nestjs/common';
-import { GPIO_ADAPTER } from '../../../gpio/infrastructure/ioc/gpio.symbols';
-import { IGpioPort } from '../../../gpio/domain/ports/gpio.port';
-import { ALARM_REPOSITORY } from '../../infrastructure/ioc/symbols';
-import { AlarmRepository } from '../../domain/repositories/alarm.repository';
+import { GPIO_ADAPTER } from '../../../../gpio/infrastructure/ioc/gpio.symbols';
+import { IGpioPort } from '../../../../gpio/domain/ports/gpio.port';
+import { ALARM_REPOSITORY } from '../../../infrastructure/ioc/symbols';
+import { AlarmRepository } from '../../../domain/repositories/alarm.repository';
 
 const ALARM_PIN = 17;
 const ALARM_COUNTER = 10;
@@ -21,13 +21,14 @@ export class AlarmService implements OnModuleDestroy {
     @Inject(GPIO_ADAPTER) private readonly gpioPort: IGpioPort
   ) {}
 
-  activate(): void {
+  activate() {
     this.alarmTimer = 0;
 
     if (this.isAlarmSoundActive) return;
 
     this.isAlarmSoundActive = true;
-    void this.alarmSoundController(false);
+
+    this.alarmSoundController(false);
   }
 
   async onModuleDestroy(): Promise<void> {
@@ -59,7 +60,7 @@ export class AlarmService implements OnModuleDestroy {
     }, state ? ALARM_DELAY_ON : ALARM_DELAY_OFF);
   }
 
-  stopSound(): void {
+  stopSound() {
     this.isAlarmSoundActive = false;
 
     if (!this.alarmTimeout) return;

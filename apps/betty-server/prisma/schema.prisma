@@ -26,7 +26,7 @@ model Alarm {
 
 // Modelo Sensor - configuración de sensores (puertas, movimiento y ubicación)
 model Sensor {
-  id          String   @id // 'motion', 'door_claraboyas', 'door_trasera', 'door_lateral', 'door_delanteras', 'location'
+  id          String   @id // 'motion', 'door_claraboyas', 'door_trasera', 'door_lateral', 'door_piloto', 'door_copiloto', 'location'
   isListening Boolean  @default(true) // Si está escuchando eventos
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt

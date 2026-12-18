@@ -1,7 +1,7 @@
 import { Inject, Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { IrInput } from '../../../ir/domain/enums/ir-input.enum';
-import { AlarmService } from './alarm.service';
+import { AlarmService } from './alarm/alarm.service';
 import { AlarmRepository } from '../../domain/repositories/alarm.repository';
 import { ALARM_REPOSITORY } from '../../infrastructure/ioc/symbols';
 

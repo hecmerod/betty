@@ -12,6 +12,7 @@ import { LocationRepository } from '../../domain/repositories/location.repositor
 import { LOCATION_REPOSITORY } from '../../infrastructure/ioc/symbols';
 import { GetLastLocationUseCase } from '../use-cases/get-last-location/get-last-location.use-case';
 import { GetLocationUseCase } from '../use-cases/get-location/get-location.use-case';
+import { AlarmTriggerEventType } from '../../../alarm/application/use-cases/trigger-alarm/alarm-trigger-data.input';
 
 @Injectable()
 export class LocationService implements OnModuleInit, OnModuleDestroy {
@@ -114,8 +115,7 @@ export class LocationService implements OnModuleInit, OnModuleDestroy {
       await this.locationRepository.add(location);
 
       await this.triggerAlarmUseCase.execute({
-        eventType: 'location_moved',
-        detectionType: 'location',
+        eventType: AlarmTriggerEventType.LOCATION_MOVED,
         metadata: { distanceMeters: distance },
       });
     } catch (error) {

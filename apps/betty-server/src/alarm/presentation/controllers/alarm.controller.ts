@@ -2,7 +2,6 @@ import { Body, Controller, Get, Post, ValidationPipe } from '@nestjs/common';
 import { ActivateAlarmUseCase } from '../../application/use-cases/activate-alarm/activate-alarm.use-case';
 import { DeactivateAlarmUseCase } from '../../application/use-cases/deactivate-alarm/deactivate-alarm.use-case';
 import {
-  AlarmTriggerDataInput,
   TriggerAlarmUseCase,
 } from '../../application/use-cases/trigger-alarm/trigger-alarm.use-case';
 import { GetAlarmPasswordUseCase } from '../../application/use-cases/get-alarm-password/get-alarm-password.use-case';
@@ -10,6 +9,7 @@ import { GetAlarmStatusUseCase } from '../../application/use-cases/get-alarm-sta
 import { SetAlarmPasswordUseCase } from '../../application/use-cases/set-alarm-password/set-alarm-password.use-case';
 import { Protected } from '../../../shared/auth/presentation/decorators/protected.decorator';
 import { SetAlarmPasswordDto } from '../dto/set-alarm-password.dto';
+import { AlarmTriggerDataInput } from '../../application/use-cases/trigger-alarm/alarm-trigger-data.input';
 
 @Controller('alarm')
 export class AlarmController {
@@ -51,7 +51,7 @@ export class AlarmController {
 
   @Protected()
   @Post('trigger')
-  async triggerAlarm(@Body() body?: AlarmTriggerDataInput) {
+  async triggerAlarm(@Body() body: AlarmTriggerDataInput) {
     return this.triggerAlarmUseCase.execute(body);
   }
 }

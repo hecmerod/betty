@@ -97,7 +97,8 @@ export class PrismaSensorRepository
       'door_claraboyas',
       'door_trasera',
       'door_lateral',
-      'door_delanteras',
+      'door_piloto',
+      'door_copiloto',
       'location',
     ];
 

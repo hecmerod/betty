@@ -3,6 +3,7 @@ import { exec, spawn, ChildProcess } from 'child_process';
 import { promisify } from 'util';
 import { GpioConfig } from '../config/gpio.config';
 import { IGpioPort } from '../../domain/ports/gpio.port';
+import { AlarmTriggerEventType } from '../../../alarm/application/use-cases/trigger-alarm/alarm-trigger-data.input';
 
 const execAsync = promisify(exec);
 
@@ -32,7 +33,7 @@ export class GpioAdapter implements IGpioPort {
 
   watchPin(
     pin: number,
-    onEvent: (eventType: string, state: boolean) => void,
+    onEvent: (eventType: AlarmTriggerEventType, state: boolean) => void,
     onError?: (error: string) => void,
     onExit?: (code: number | null) => void
   ): void {

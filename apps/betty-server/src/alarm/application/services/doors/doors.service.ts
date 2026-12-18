@@ -1,31 +1,13 @@
 import { Inject, Injectable, Logger, OnModuleInit } from '@nestjs/common';
-import { GPIO_ADAPTER } from '../../../gpio/infrastructure/ioc/gpio.symbols';
-import { IGpioPort } from '../../../gpio/domain/ports/gpio.port';
-import { TriggerAlarmUseCase } from '../use-cases/trigger-alarm/trigger-alarm.use-case';
-import { SENSOR_REPOSITORY } from '../../infrastructure/ioc/symbols';
-import { SensorRepository } from '../../domain/repositories/sensor.repository';
-import { SensorType } from '../../domain/entities/sensor.entity';
-
-enum DoorPin {
-  CLARABOYAS = 27,
-  PUERTA_TRASERA = 22,
-  PUERTA_LATERAL = 5,
-  PUERTAS_DELANTERAS = 6,
-}
-
-const DOOR_NAMES: Record<DoorPin, string> = {
-  [DoorPin.CLARABOYAS]: 'Claraboyas',
-  [DoorPin.PUERTA_TRASERA]: 'Puerta trasera',
-  [DoorPin.PUERTA_LATERAL]: 'Puerta lateral',
-  [DoorPin.PUERTAS_DELANTERAS]: 'Puertas delanteras',
-};
-
-const PIN_TO_SENSOR: Record<DoorPin, SensorType> = {
-  [DoorPin.CLARABOYAS]: 'door_claraboyas',
-  [DoorPin.PUERTA_TRASERA]: 'door_trasera',
-  [DoorPin.PUERTA_LATERAL]: 'door_lateral',
-  [DoorPin.PUERTAS_DELANTERAS]: 'door_delanteras',
-};
+import { GPIO_ADAPTER } from '../../../../gpio/infrastructure/ioc/gpio.symbols';
+import { IGpioPort } from '../../../../gpio/domain/ports/gpio.port';
+import { TriggerAlarmUseCase } from '../../use-cases/trigger-alarm/trigger-alarm.use-case';
+import { SENSOR_REPOSITORY } from '../../../infrastructure/ioc/symbols';
+import { SensorRepository } from '../../../domain/repositories/sensor.repository';
+import { SensorType } from '../../../domain/entities/sensor.entity';
+import { DOOR_NAMES, DoorPin, PIN_TO_SENSOR } from './doors.mapper';
+import { AlarmTriggerEventType } from '../../use-cases/trigger-alarm/alarm-trigger-data.input';
+import { DoorsServiceHelpers } from './doors.helpers';
 
 @Injectable()
 export class DoorsService implements OnModuleInit {
@@ -34,15 +16,17 @@ export class DoorsService implements OnModuleInit {
     DoorPin.CLARABOYAS,
     DoorPin.PUERTA_TRASERA,
     DoorPin.PUERTA_LATERAL,
-    DoorPin.PUERTAS_DELANTERAS,
+    DoorPin.PUERTA_COPILOTO,
+    DoorPin.PUERTA_PILOTO,
   ];
+
 
   constructor(
     @Inject(GPIO_ADAPTER) private readonly gpioAdapter: IGpioPort,
     @Inject() private readonly triggerAlarmUseCase: TriggerAlarmUseCase,
     @Inject(SENSOR_REPOSITORY)
-    private readonly sensorRepository: SensorRepository
-  ) {}
+    private readonly sensorRepository: SensorRepository,
+  ) { }
 
   async onModuleInit() {
     for (const pin of this.DOOR_PINS) {
@@ -93,20 +77,18 @@ export class DoorsService implements OnModuleInit {
     eventType: string,
     state: boolean
   ): Promise<void> {
+    if(!DoorsServiceHelpers.hasPassedTimeSinceLastEvent(eventType, 1000)) return;
+
     const sensorId = PIN_TO_SENSOR[pin];
     const isListening = await this.sensorRepository.isListening(sensorId);
 
     if (!isListening) return;
 
     const doorName = DOOR_NAMES[pin];
-    const doorState = state ? 'abierta' : 'cerrada';
 
-    this.logger.log(`🚪 Door event detected: ${doorName} ${doorState}`);
-
-    if (state)
+    if (isListening &&state)
       await this.triggerAlarmUseCase.execute({
-        eventType: 'door_opened',
-        detectionType: 'door',
+        eventType: AlarmTriggerEventType.DOOR_OPENED,
         metadata: { doorName },
       });
   }

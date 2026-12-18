@@ -1,4 +1,5 @@
 use tracing::{error, info, warn};
+use serde_json::json;
 
 use crate::config::get_backend_url;
 
@@ -10,8 +11,14 @@ pub fn activate_alarm() {
     };
 
     let alarm_url = format!("{}/alarm/trigger", base_url);
+    let payload = json!({
+        "eventType": "camera_detection"
+    });
 
-    match reqwest::blocking::Client::new().post(&alarm_url).send() {
+    match reqwest::blocking::Client::new()
+        .post(&alarm_url)
+        .json(&payload)
+        .send() {
         Ok(response) => {
             let status = response.status();
             let body = response.text().unwrap_or_else(|_| "<no body>".to_string());

@@ -10,6 +10,7 @@ import { ImageObjectDetectionService } from '../../infrastructure/services/image
 import { CameraType } from '../../domain/enums/camera-type.enum';
 import { YoloClassId } from '../../domain/enums/yolo-class-id.enum';
 import { TriggerAlarmUseCase } from '../../../alarm/application/use-cases/trigger-alarm/trigger-alarm.use-case';
+import { AlarmTriggerEventType } from '../../../alarm/application/use-cases/trigger-alarm/alarm-trigger-data.input';
 
 const DETECTION_INTERVAL = 60;
 
@@ -96,7 +97,9 @@ export class CameraDetectionProcess
         YoloClassId.Person
       );
 
-      if (personsDetected.length > 0) await this.triggerAlarmUseCase.execute();
+      if (personsDetected.length > 0) await this.triggerAlarmUseCase.execute({
+        eventType: AlarmTriggerEventType.CAMERA_DETECTION
+      });
     });
   }
 
