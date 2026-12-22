@@ -1,5 +1,6 @@
 use bytes::Bytes;
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 use tokio::sync::watch;
@@ -11,7 +12,10 @@ use crate::detection::DetectionModel;
 use crate::http::alarm::activate_alarm;
 use crate::image_processor::ImageProcessor;
 
-pub fn start_capture_process(adapter: Arc<CameraAdapter>) -> watch::Receiver<Option<Bytes>> {
+pub fn start_capture_process(
+    adapter: Arc<CameraAdapter>,
+    detection_enabled: Arc<AtomicBool>,
+) -> watch::Receiver<Option<Bytes>> {
     let (frame_tx, frame_rx) = watch::channel(None);
 
     let model_path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -44,18 +48,28 @@ pub fn start_capture_process(adapter: Arc<CameraAdapter>) -> watch::Receiver<Opt
                     break;
                 }
 
-                if let Some(model) = detection_model.clone() {
-                    if Instant::now() >= next_detection {
-                        let image_for_detection = image.clone();
-                        std::thread::spawn(move || {
-                            let model = model.lock().unwrap();
-                            match model.detect_person(&image_for_detection) {
-                                Ok(true) => activate_alarm(),
-                                Ok(false) => {}
-                                Err(err) => error!("detection error: {}", err),
-                            }
-                        });
-                        next_detection += Duration::from_secs(5);
+                if detection_enabled.load(Ordering::Relaxed) {
+                    if let Some(model) = detection_model.clone() {
+                        if Instant::now() >= next_detection {
+                            let image_for_detection = image.clone();
+                            let detection_enabled = detection_enabled.clone();
+                            std::thread::spawn(move || {
+                                if !detection_enabled.load(Ordering::Relaxed) {
+                                    return;
+                                }
+                                let model = model.lock().unwrap();
+                                match model.detect_person(&image_for_detection) {
+                                    Ok(true) => {
+                                        if detection_enabled.load(Ordering::Relaxed) {
+                                            activate_alarm();
+                                        }
+                                    }
+                                    Ok(false) => {}
+                                    Err(err) => error!("detection error: {}", err),
+                                }
+                            });
+                            next_detection += Duration::from_secs(5);
+                        }
                     }
                 }
 

@@ -5,7 +5,7 @@ Rust service that captures video from a USB camera on the Raspberry Pi, streams 
 ## Features
 
 - **MJPEG streaming** — live camera feed at `/camera`
-- **Person detection** — YOLO-style ONNX model inference on captured frames
+- **Person detection** — YOLO-style ONNX model inference on captured frames (disabled by default; enable via `/detection/enable`)
 - **Alarm integration** — automatically triggers the server alarm when a person is detected
 - **Health endpoint** — `/health` for service monitoring
 
@@ -54,6 +54,9 @@ Or from `apps/betty-camera` directly:
 | `GET` | `/` | Service info |
 | `GET` | `/camera` | MJPEG video stream |
 | `GET` | `/health` | Health check |
+| `GET` | `/detection` | AI detection status (`{ "enabled": false }` by default) |
+| `PATCH` | `/detection/enable` | Enable AI person detection |
+| `PATCH` | `/detection/disable` | Disable AI person detection |
 
 ## Docker
 

@@ -129,6 +129,7 @@ dependencies = [
  "image",
  "ndarray",
  "reqwest",
+ "serde",
  "serde_json",
  "tokio",
  "tokio-stream",
